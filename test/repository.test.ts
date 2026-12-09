@@ -290,3 +290,72 @@ describe('asciidoc discovery (hub corpus shape)', () => {
     }
   })
 })
+
+describe('per-post canonical override', () => {
+  it('derives <base>/<postsPath>/<date>-<slug> when no canonical is set (regression)', () => {
+    const dir = temp()
+    try {
+      emit(dir)
+      const index = readFileSync(join(dir, 'newsml.xml'), 'utf8')
+      expect(index).toMatch(/<link rel="irel:canonical" href="https:\/\/test\.example\/blog\/2026-10-01-hello-world"\/>/)
+      expect(index).toMatch(/<link rel="irel:canonical" href="https:\/\/test\.example\/blog\/2026-09-15-earlier"\/>/)
+      const full = readFileSync(join(dir, 'articles', '2026-10-01-hello-world', 'newsml.xml'), 'utf8')
+      expect(full).toMatch(/<link rel="irel:canonical" href="https:\/\/test\.example\/blog\/2026-10-01-hello-world"\/>/)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('uses Post.canonical verbatim for that post while keeping derived hrefs, dirs, GUIDs, and validation intact', () => {
+    const dir = temp()
+    try {
+      const override = 'https://test.example/news/hello-world/'
+      emit(dir, [
+        { date: '2026-10-01', slug: 'hello-world', title: 'Hello', format: 'md', canonical: override, body: 'hi' },
+        { date: '2026-09-15', slug: 'earlier', title: 'Earlier', format: 'md', body: 'plain' },
+      ])
+      const index = readFileSync(join(dir, 'newsml.xml'), 'utf8')
+      expect(index).toMatch(new RegExp(`<link rel="irel:canonical" href="${override}"/>`))
+      expect(index).toMatch(/<link rel="irel:canonical" href="https:\/\/test\.example\/blog\/2026-09-15-earlier"\/>/)
+      expect(index).toMatch(/urn:ribose:news:2026-10-01:test:hello-world/)
+
+      const overriddenDir = join(dir, 'articles', '2026-10-01-hello-world')
+      expect(existsSync(join(overriddenDir, 'newsml.xml'))).toBe(true)
+      const overriddenFull = readFileSync(join(overriddenDir, 'newsml.xml'), 'utf8')
+      expect(overriddenFull).toMatch(new RegExp(`<link rel="irel:canonical" href="${override}"/>`))
+      expect(overriddenFull).toMatch(/urn:ribose:news:2026-10-01:test:hello-world/)
+
+      const otherFull = readFileSync(join(dir, 'articles', '2026-09-15-earlier', 'newsml.xml'), 'utf8')
+      expect(otherFull).toMatch(/<link rel="irel:canonical" href="https:\/\/test\.example\/blog\/2026-09-15-earlier"\/>/)
+
+      expect(validateOutput(dir)).toEqual([])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('is byte-identical across runs with and without canonical override', () => {
+    const a = temp()
+    const b = temp()
+    try {
+      const posts: Post[] = [
+        { date: '2026-10-01', slug: 'hello-world', title: 'Hello', format: 'md', canonical: 'https://test.example/news/hello-world', body: 'hi' },
+        { date: '2026-09-15', slug: 'earlier', title: 'Earlier', format: 'md', body: 'plain' },
+      ]
+      emit(a, posts)
+      emit(b, posts)
+      for (const f of [
+        'newsml.xml',
+        'articles/2026-10-01-hello-world/newsml.xml',
+        'articles/2026-10-01-hello-world/body.md',
+        'articles/2026-09-15-earlier/newsml.xml',
+        'articles/2026-09-15-earlier/body.md',
+      ]) {
+        expect(readFileSync(join(a, f), 'utf8')).toBe(readFileSync(join(b, f), 'utf8'))
+      }
+    } finally {
+      rmSync(a, { recursive: true, force: true })
+      rmSync(b, { recursive: true, force: true })
+    }
+  })
+})

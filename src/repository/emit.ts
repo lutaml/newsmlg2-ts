@@ -33,6 +33,7 @@ const guidOf = (spoke: Spoke, p: Post): string =>
   `${spoke.guidPrefix ?? 'urn:ribose:news:'}${p.date}:${spoke.id}:${p.slug}`
 
 const canonicalOf = (spoke: Spoke, p: Post): string => {
+  if (p.canonical) return p.canonical
   const prefix = spoke.postsPath ?? 'blog'
   const segments = [spoke.base.replace(/\/$/, ''), prefix, `${p.date}-${p.slug}`].filter(Boolean)
   return segments.join('/')
