@@ -46,6 +46,10 @@ export interface Post {
   version?: number
   /** emits the item at pubStatus="withdrawn" on a bumped version */
   withdrawn?: boolean
+  /** absolute canonical URL; when set it replaces the derived
+   *  <base>/<postsPath>/<date>-<slug> canonical. Does not affect the GUID
+   *  or the article directory name. */
+  canonical?: string
   body: string
 }
 

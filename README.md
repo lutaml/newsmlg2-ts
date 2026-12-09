@@ -90,6 +90,12 @@ postsPath: blog                # canonical links: <base>/<postsPath>/<date>-<slu
 sender: PubID                  # index NewsMessage sender (default: name)
 ```
 
+For spokes whose post URLs do not follow `<base>/<postsPath>/<date>-<slug>`
+(for example undated paths like `/news/<slug>`), set `canonical` on an
+individual `Post` passed to `emitNewsml` to supply the absolute canonical URL
+verbatim; this does not change the GUID or the `<date>-<slug>` article
+directory.
+
 ## Design
 
 - **Declarative tables** (`src/tables.ts`) drive a single generic serializer
