@@ -64,6 +64,18 @@ describe('read/write round trip', () => {
     const second = buildNewsMessage(parseNewsMessage(first)).toXml()
     expect(second).toBe(first)
   })
+
+  it('parses and round-trips a body with >1000 entity references', () => {
+    const bodyXhtml = `<pre><code>${'&lt;tag attr=&quot;val&quot;&gt;&amp;\n'.repeat(400)}</code></pre>`
+    const item: NewsItemModel = {
+      ...FULL_ITEM,
+      contentMeta: { ...FULL_ITEM.contentMeta!, bodyXhtml },
+    }
+    const first = buildNewsItem(item).toXml()
+    const parsed = parseNewsItem(first)
+    expect(parsed.contentMeta?.bodyXhtml).toBe(bodyXhtml)
+    expect(buildNewsItem(parsed).toXml()).toBe(first)
+  })
 })
 
 describe('edit', () => {
