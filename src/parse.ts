@@ -9,6 +9,8 @@ const parser = new XMLParser({
   textNodeName: '#text',
   parseTagValue: false,
   trimValues: false,
+  // Long code-heavy XHTML bodies routinely exceed fast-xml-parser's 1000-entity default.
+  processEntities: { maxTotalExpansions: 100_000 },
 })
 
 const one = <T>(v: T | T[] | undefined): T | undefined => (Array.isArray(v) ? v[0] : v)
