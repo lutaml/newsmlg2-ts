@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.1] - 2026-12-10
+
+### Fixed
+
+- **Entity expansion limit for large XHTML bodies**: `parseNewsItem` raises
+  fast-xml-parser's entity-expansion limit (100 000 expansions), so NewsItems
+  whose inline XHTML holds more than 1000 entity references — long technical
+  posts — parse correctly and `validateOutput` passes on real-world corpora.
+
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- **Per-post canonical override**: `Post.canonical` supplies the absolute
+  canonical URL verbatim for spokes whose post URLs do not follow
+  `<base>/<postsPath>/<date>-<slug>` (for example undated paths like
+  `/news/<slug>`); it does not change the GUID or the `<date>-<slug>` article
+  directory.
+
+## [0.2.1] - 2026-12-09
+
+### Added
+
+- **`authors` array frontmatter** (Jekyll-wave corpus): entries are strings or
+  `{ name }` objects; joined with ', ' for the byline.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added
