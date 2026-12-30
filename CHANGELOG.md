@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.2] - 2026-12-30
+
+### Fixed
+
+- **fast-xml-parser 5.12.2**: the dependency moves to `fast-xml-parser`
+  ^5.12.2, clearing the advisories in the 4.x line (GHSA-7cfw-w2rf-f3jc,
+  GHSA-474x-hrwr-fgx4). The parser options and the 100 000 entity-expansion
+  limit are unchanged.
+
 ## [0.3.1] - 2026-12-10
 
 ### Fixed
